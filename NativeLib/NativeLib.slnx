@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="NativeLib.vcxproj" Id="3e664b35-af7d-43b9-81a6-0617331f2a10" />
+</Solution>

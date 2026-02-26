@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reference the built managed wrapper assembly instead of a direct project reference
+         to avoid NU1105 when restoring SDK-style projects with C++ project references. -->
+    <Reference Include="ManagedWrapper">
+      <HintPath>..\ManagedWrapper\$(PlatformTarget)\$(Configuration)\ManagedWrapper.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <!-- C++/CLI .NET Core projects require Ijwhost.dll to be present alongside the wrapper. 
+         A direct assembly reference misses it, so we must manually copy it. -->
+    <None Include="..\ManagedWrapper\$(PlatformTarget)\$(Configuration)\Ijwhost.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+    </None>
+  </ItemGroup>
+
+</Project>
