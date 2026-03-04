@@ -148,13 +148,6 @@
   <ItemGroup>
     <Image Include="app.ico" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../NativeLib/NativeLib.vcxproj">
-      <Project>{3e664b35-af7d-43b9-81a6-0617331f2a10}</Project>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-      <LinkLibraryDependencies>false</LinkLibraryDependencies>
-    </ProjectReference>
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)/Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

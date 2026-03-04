@@ -1,11 +1,13 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using ManagedWrapper;
 
 namespace TestApp
 {
     class Program
     {
-        static void Main(string[] args)
+        // need unsafe to use AllocateDataContainer and ReadDataContainer in memory management
+        static unsafe void Main(string[] args)
         {
             try
             {
@@ -65,6 +67,138 @@ namespace TestApp
                     {
                         Console.WriteLine($"[Managed catch block] Caught mapped exception safely: {ex.Message}");
                     }
+
+                    // ========== ADVANCED SCENARIOS DEMONSTRATIONS ==========
+
+                    Console.WriteLine("\n=============== ADVANCED SCENARIOS ===============\n");
+
+                    // Advanced 1: Complex Struct Marshaling with Nested Types
+                    Console.WriteLine("--- Advanced 1: Complex Nested Struct Marshaling ---");
+                    var person = new ManagedPerson
+                    {
+                        Id = 101,
+                        Name = "John Doe",
+                        Address = new ManagedAddress
+                        {
+                            City = "New York",
+                            Country = "USA",
+                            ZipCode = 10001
+                        },
+                        Salary = 75000.0
+                    };
+                    Console.WriteLine($"Before: {person.Name}, Salary: ${person.Salary:F2}, City: {person.Address.City}");
+                    bridge.ProcessPerson(ref person, 5000.0);
+                    Console.WriteLine($"After bonus: {person.Name}, New Salary: ${person.Salary:F2}\n");
+
+                    // Advanced 2: Collection Marshaling - Filter items
+                    Console.WriteLine("--- Advanced 2: Collection Filtering (Vector Marshaling) ---");
+                    var manyItems = new ManagedItem[]
+                    {
+                        new ManagedItem { Id = 1, Value = 5.0 },
+                        new ManagedItem { Id = 2, Value = 15.0 },
+                        new ManagedItem { Id = 3, Value = 25.0 },
+                        new ManagedItem { Id = 4, Value = 8.0 },
+                        new ManagedItem { Id = 5, Value = 30.0 }
+                    };
+                    Console.WriteLine("Original Items:");
+                    foreach (var item in manyItems) Console.WriteLine($"  ID: {item.Id}, Value: {item.Value}");
+
+                    var filtered = bridge.FilterItemsByValue(manyItems, 10.0);
+                    Console.WriteLine("Filtered Items (Value > 10.0):");
+                    foreach (var item in filtered) Console.WriteLine($"  ID: {item.Id}, Value: {item.Value}");
+                    Console.WriteLine();
+
+                    // Advanced 3: Collection Marshaling - Dictionary from map
+                    Console.WriteLine("--- Advanced 3: Dictionary Creation (std::map Marshaling) ---");
+                    var index = bridge.BuildItemIndex(manyItems);
+                    Console.WriteLine("Item Index Dictionary:");
+                    foreach (var kvp in index)
+                    {
+                        Console.WriteLine($"  ID: {kvp.Key}, Value: {kvp.Value}");
+                    }
+                    Console.WriteLine();
+
+                    // Advanced 4: Performance Measurement
+                    Console.WriteLine("--- Advanced 4: Performance Measurement with Callback ---");
+                    PerformanceDelegate perfCallback = (operation, milliseconds) =>
+                    {
+                        Console.WriteLine($"[Performance] {operation}: {milliseconds:F2}ms");
+                    };
+                    bridge.MeasurePerformance(perfCallback);
+                    Console.WriteLine();
+
+                    // Advanced 5: Complex Workflow with Multiple Callbacks
+                    Console.WriteLine("--- Advanced 5: Complex Workflow (Multiple Callbacks) ---");
+                    ProgressDelegate workflowProgress = (percent) => 
+                        Console.WriteLine($"  Workflow Progress: {percent}%");
+                    PerformanceDelegate workflowPerf = (op, ms) => 
+                        Console.WriteLine($"  {op} completed in {ms:F2}ms");
+                    bridge.ExecuteComplexWorkflow(workflowProgress, workflowPerf);
+                    Console.WriteLine();
+
+                    // Advanced 6: Exception Handling - Multiple exception types
+                    Console.WriteLine("--- Advanced 6: Exception Handling (Multiple Exception Types) ---");
+                    int[] testIds = { 1, -1, 0, 1001 };
+                    foreach (int id in testIds)
+                    {
+                        try
+                        {
+                            bridge.PerformRiskyOperation(id);
+                            Console.WriteLine($"  Operation {id}: Success");
+                        }
+                        catch (ArgumentException ex)
+                        {
+                            Console.WriteLine($"  Operation {id}: Caught ArgumentException - {ex.Message}");
+                        }
+                        catch (OverflowException ex)
+                        {
+                            Console.WriteLine($"  Operation {id}: Caught OverflowException - {ex.Message}");
+                        }
+                    }
+                    Console.WriteLine();
+
+                    // Advanced 7: Batch Processing Statistics
+                    Console.WriteLine("--- Advanced 7: Batch Processing Statistics ---");
+                    var stats = bridge.GetProcessingStats(manyItems);
+                    Console.WriteLine($"Processing Statistics:");
+                    Console.WriteLine($"  Items Processed: {stats.ItemsProcessed}");
+                    Console.WriteLine($"  Total Value: {stats.TotalValue:F2}");
+                    Console.WriteLine($"  Average Value: {stats.AverageValue:F2}\n");
+
+                    // Advanced 8: String Transformation
+                    Console.WriteLine("--- Advanced 8: String Transformation with Error Handling ---");
+                    string testStr = "Hello Interop World";
+                    string upper = bridge.TransformString(testStr, true);
+                    string lower = bridge.TransformString(testStr, false);
+                    Console.WriteLine($"Original: {testStr}");
+                    Console.WriteLine($"Uppercase: {upper}");
+                    Console.WriteLine($"Lowercase: {lower}\n");
+
+                    // Advanced 9: Large Dataset Analysis
+                    Console.WriteLine("--- Advanced 9: Large Dataset Analysis ---");
+                    var analysis = bridge.AnalyzeLargeDataset(manyItems);
+                    Console.WriteLine("Dataset Analysis (Sum, Min, Max, Average):");
+                    Console.WriteLine($"  Sum: {analysis[0]:F2}");
+                    Console.WriteLine($"  Min: {analysis[1]:F2}");
+                    Console.WriteLine($"  Max: {analysis[2]:F2}");
+                    Console.WriteLine($"  Average: {analysis[3]:F2}\n");
+
+                    // Advanced 10: Memory Lifetime Management
+                    Console.WriteLine("--- Advanced 10: Memory Lifetime Management (Dynamic Allocation) ---");
+                    Console.WriteLine("Allocating native data container...");
+                    IntPtr container = (IntPtr)bridge.AllocateDataContainer(5);
+
+                    var data = bridge.ReadDataContainer((void*)container);
+                    Console.WriteLine("Data from native container:");
+                    for (int i = 0; i < data.Length; i++)
+                    {
+                        Console.WriteLine($"  data[{i}] = {data[i]:F2}");
+                    }
+
+                    bridge.DeallocateDataContainer((void*)container);
+                    Console.WriteLine("Native container deallocated.\n");
+
+                    Console.WriteLine("=============== END ADVANCED SCENARIOS ===============");
                 }
             }
             catch (Exception ex)
