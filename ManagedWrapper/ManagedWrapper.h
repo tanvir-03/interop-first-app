@@ -1,5 +1,5 @@
 #pragma once
-#include "NativeCore.h"
+#include "NativeLib.h"
 #include <msclr/marshal_cppstd.h>
 #include <msclr/gcroot.h>
 #include <iostream>
@@ -64,11 +64,11 @@ namespace ManagedWrapper {
     // Ref class: Managed Reference Type for Interop
     public ref class InteropBridge {
     private:
-        NativeCore* m_nativeCore; // Pointer to unmanaged memory
+        NativeLib* m_nativeLib; // Pointer to unmanaged memory
 
     public:
         InteropBridge() {
-            m_nativeCore = new NativeCore();
+            m_nativeLib = new NativeLib();
         }
 
         // Destructor (called by standard IDisposable/using block)
@@ -76,8 +76,8 @@ namespace ManagedWrapper {
 
         // Finalizer (called by Garbage Collector)
         !InteropBridge() {
-            delete m_nativeCore;
-            m_nativeCore = nullptr;
+            delete m_nativeLib;
+            m_nativeLib = nullptr;
         }
 
         // 1. String Marshaling (marshal_as)
@@ -87,7 +87,7 @@ namespace ManagedWrapper {
             std::string nativeStr = msclr::interop::marshal_as<std::string>(input);
 
             // Call native method
-            std::string result = m_nativeCore->ReverseString(nativeStr);
+            std::string result = m_nativeLib->ReverseString(nativeStr);
 
             // Marshal native std::string back to managed System::String
             return msclr::interop::marshal_as<String^>(result);
@@ -105,7 +105,7 @@ namespace ManagedWrapper {
             std::vector<NativeItem> nativeVec(nativeArray, nativeArray + items->Length);
 
             // Process data in native code
-            m_nativeCore->MultiplyItems(nativeVec, multiplier);
+            m_nativeLib->MultiplyItems(nativeVec, multiplier);
 
             // Copy results back to the managed array
             for (int i = 0; i < items->Length; i++) {
@@ -134,13 +134,13 @@ namespace ManagedWrapper {
             // Pass to native core
             // Note: If crossing native -> managed is done here, consider Mixed-Mode Debugging 
             // to follow the callstack seamlessly through the boundaries!
-            m_nativeCore->DoWorkWithCallback(nativeCallback);
+            m_nativeLib->DoWorkWithCallback(nativeCallback);
         }
 
         // 5. Exception handling across boundaries
         void TriggerException() {
             try {
-                m_nativeCore->ThrowNativeException();
+                m_nativeLib->ThrowNativeException();
             }
             catch (const std::exception& e) {
                 // Catch standard C++ exception and wrap it in a .NET exception
@@ -193,7 +193,7 @@ namespace ManagedWrapper {
             nativePerson.salary = person.Salary;
 
             // Call native method
-            m_nativeCore->ProcessPerson(nativePerson, salaryBonus);
+            m_nativeLib->ProcessPerson(nativePerson, salaryBonus);
 
             // Marshal results back to managed
             person.Salary = nativePerson.salary;
@@ -208,7 +208,7 @@ namespace ManagedWrapper {
 
             // Call native filter
             std::vector<NativeItem> resultVec;
-            m_nativeCore->FilterItemsByValue(nativeVec, threshold, resultVec);
+            m_nativeLib->FilterItemsByValue(nativeVec, threshold, resultVec);
 
             // Convert result back to managed array
             cli::array<ManagedItem>^ resultArray = gcnew cli::array<ManagedItem>(resultVec.size());
@@ -229,7 +229,7 @@ namespace ManagedWrapper {
 
             // Call native method to build map
             std::map<int, double> nativeMap;
-            m_nativeCore->BuildItemIndex(nativeVec, nativeMap);
+            m_nativeLib->BuildItemIndex(nativeVec, nativeMap);
 
             // Convert std::map to managed Dictionary
             Dictionary<int, double>^ managedDict = gcnew Dictionary<int, double>();
@@ -246,7 +246,7 @@ namespace ManagedWrapper {
             IntPtr funcPtr = Marshal::GetFunctionPointerForDelegate(perfDelegate);
             PerformanceCallback nativeCallback = static_cast<PerformanceCallback>(funcPtr.ToPointer());
 
-            m_nativeCore->MeasureOperation(nativeCallback);
+            m_nativeLib->MeasureOperation(nativeCallback);
         }
 
         // Advanced 5: Multiple Callbacks for Complex Workflow
@@ -257,13 +257,13 @@ namespace ManagedWrapper {
             IntPtr perfPtr = Marshal::GetFunctionPointerForDelegate(perfDelegate);
             PerformanceCallback nativePerfCallback = static_cast<PerformanceCallback>(perfPtr.ToPointer());
 
-            m_nativeCore->ComplexWorkflow(nativeProgCallback, nativePerfCallback);
+            m_nativeLib->ComplexWorkflow(nativeProgCallback, nativePerfCallback);
         }
 
         // Advanced 6: Exception Handling - Multiple exception types
         void PerformRiskyOperation(int operationId) {
             try {
-                m_nativeCore->PerformRiskyOperation(operationId);
+                m_nativeLib->PerformRiskyOperation(operationId);
             }
             catch (const std::invalid_argument& e) {
                 String^ msg = gcnew String(e.what());
@@ -291,7 +291,7 @@ namespace ManagedWrapper {
             std::vector<NativeItem> nativeVec(nativeArray, nativeArray + items->Length);
 
             // Call native batch processor
-            NativeCore::ProcessingStats nativeStats = m_nativeCore->BatchProcessItems(nativeVec);
+            NativeLib::ProcessingStats nativeStats = m_nativeLib->BatchProcessItems(nativeVec);
 
             // Convert to managed struct
             ProcessingStats stats;
@@ -306,7 +306,7 @@ namespace ManagedWrapper {
         String^ TransformString(String^ input, bool toUpper) {
             try {
                 std::string nativeStr = msclr::interop::marshal_as<std::string>(input);
-                std::string result = m_nativeCore->TransformString(nativeStr, toUpper);
+                std::string result = m_nativeLib->TransformString(nativeStr, toUpper);
                 return msclr::interop::marshal_as<String^>(result);
             }
             catch (const std::exception& e) {
@@ -324,7 +324,7 @@ namespace ManagedWrapper {
 
             // Call native analysis
             std::vector<double> analysisVec;
-            m_nativeCore->AnalyzeLargeDataset(nativeVec, analysisVec);
+            m_nativeLib->AnalyzeLargeDataset(nativeVec, analysisVec);
 
             // Convert to managed array
             cli::array<double>^ resultArray = gcnew cli::array<double>(analysisVec.size());
@@ -337,7 +337,7 @@ namespace ManagedWrapper {
 
         // Advanced 10: Memory Lifetime Management - Dynamic allocation from native
         void* AllocateDataContainer(int size) {
-            return static_cast<void*>(m_nativeCore->CreateDataContainer(size));
+            return static_cast<void*>(m_nativeLib->CreateDataContainer(size));
         }
 
         cli::array<double>^ ReadDataContainer(void* containerPtr) {
@@ -356,7 +356,7 @@ namespace ManagedWrapper {
 
         void DeallocateDataContainer(void* containerPtr) {
             DataContainer* container = static_cast<DataContainer*>(containerPtr);
-            m_nativeCore->DestroyDataContainer(container);
+            m_nativeLib->DestroyDataContainer(container);
         }
     };
 }

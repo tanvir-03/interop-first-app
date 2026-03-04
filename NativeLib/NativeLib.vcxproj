@@ -139,7 +139,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="NativeCore.h" />
+    <ClInclude Include="NativeLib.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>

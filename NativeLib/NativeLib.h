@@ -40,7 +40,7 @@ typedef void(*PerformanceCallback)(const char* operation, double milliseconds);
 // Callback typedef
 typedef void(*ProgressCallback)(int percentage);
 
-class NativeCore {
+class NativeLib {
 public:
     // Native string utility
     std::string ReverseString(const std::string& input) {
